@@ -1,6 +1,7 @@
 package com.example.postsService.Controller;
 
 
+import com.example.postsService.auth.AuthContextHolder;
 import com.example.postsService.dto.PostCreateRequestDto;
 import com.example.postsService.dto.PostDto;
 import com.example.postsService.service.PostService;
@@ -21,12 +22,14 @@ public class PostController {
     @PostMapping
     public ResponseEntity<PostDto> createPost(@RequestBody PostCreateRequestDto postCreateRequestDto,
                                               HttpServletRequest httpServletRequest) {
+
         PostDto postDto = postService.createPost(postCreateRequestDto, 1L);
         return new ResponseEntity<>(postDto, HttpStatus.CREATED);
     }
 
     @GetMapping("/{postId}")
     public ResponseEntity<PostDto> getPost(@PathVariable Long postId) {
+        Long userId = AuthContextHolder.getCurrentUserId();
         PostDto postDto = postService.getPostById(postId);
         return ResponseEntity.ok(postDto);
     }

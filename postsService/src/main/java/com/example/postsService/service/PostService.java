@@ -1,11 +1,17 @@
 package com.example.postsService.service;
 
 
+import com.example.postsService.auth.AuthContextHolder;
+import com.example.postsService.connections.ConnectionsServiceClient;
+import com.example.postsService.dto.PersonDto;
 import com.example.postsService.dto.PostCreateRequestDto;
 import com.example.postsService.dto.PostDto;
 import com.example.postsService.entity.Post;
 import com.example.postsService.exception.ResourceNotFoundException;
 import com.example.postsService.repository.PostRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +24,8 @@ import java.util.stream.Collectors;
 public class PostService {
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
+    private final ConnectionsServiceClient connectionsServiceClient;
+
 
     public PostDto createPost(PostCreateRequestDto postCreateRequestDto, Long userId) {
         log.info("Creating post for user with id: {}", userId);
@@ -29,6 +37,13 @@ public class PostService {
 
     public PostDto getPostById(Long postId) {
         log.info("Getting the post with ID: {}", postId);
+        Long userId = AuthContextHolder.getCurrentUserId();
+
+//        TODO: Remove in future
+//        Call the Connections Service from the Posts Service and pass the userId inside the headers
+
+        List<PersonDto> personDtoList = connectionsServiceClient.getFirstDegreeConnections(userId);
+
         Post post = postRepository.findById(postId).orElseThrow(() -> new ResourceNotFoundException("Post not found " +
                 "with ID: "+postId));
         return modelMapper.map(post, PostDto.class);
