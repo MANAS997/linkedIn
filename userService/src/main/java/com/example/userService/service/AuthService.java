@@ -6,11 +6,13 @@ import com.example.userService.dto.LoginRequestDto;
 import com.example.userService.dto.SignupRequestDto;
 import com.example.userService.dto.UserDto;
 import com.example.userService.entity.User;
+import com.example.userService.event.UserCreatedEvent;
 import com.example.userService.repository.UserRepository;
 import com.example.userService.utils.BCrypt;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,6 +22,8 @@ public class AuthService {
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
     private final JwtService jwtService;
+    private final KafkaTemplate<Long, UserCreatedEvent> userCreatedEventKafkaTemplate;
+
 
     public UserDto signUp(SignupRequestDto signupRequestDto) {
         log.info("Signup a user with email: {}", signupRequestDto.getEmail());
@@ -33,6 +37,13 @@ public class AuthService {
         user.setPassword(BCrypt.hash(signupRequestDto.getPassword()));
 
         user = userRepository.save(user);
+
+        UserCreatedEvent userCreatedEvent = UserCreatedEvent.builder()
+                .userId(user.getId())
+                .name(user.getName())
+                .build();
+
+        userCreatedEventKafkaTemplate.send("user_created_topic", userCreatedEvent);
         return modelMapper.map(user, UserDto.class);
     }
 
