@@ -1,6 +1,4 @@
-package com.example.postsService.connections;
-
-
+package com.example.postsService.client;
 
 import com.example.postsService.dto.PersonDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -9,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
-@FeignClient(name = "connections-service", path = "/connections")
+@FeignClient(name = "connections-service", path = "/connections", url = "${CONNECTIONS_SERVICE_URI:}")
 public interface ConnectionsServiceClient {
 
     @GetMapping("/core/{userId}/first-degree")

@@ -2,7 +2,7 @@ package com.example.postsService.service;
 
 
 import com.example.postsService.auth.AuthContextHolder;
-import com.example.postsService.connections.ConnectionsServiceClient;
+import com.example.postsService.client.ConnectionsServiceClient;
 import com.example.postsService.dto.PersonDto;
 import com.example.postsService.dto.PostCreateRequestDto;
 import com.example.postsService.dto.PostDto;
